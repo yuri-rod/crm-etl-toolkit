@@ -13,9 +13,8 @@ import requests
 import logging
 from pathlib import Path
 from typing import Generator, Dict, Any
-from playwright.sync_api import Playwright, Browser, BrowserContext, Page
-from pages import ETLPage
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import Browser, BrowserContext, Page, Playwright
+from .pages import ETLPage
 
 # Configuração de logging
 logging.basicConfig(level=logging.INFO)
@@ -23,7 +22,7 @@ logger = logging.getLogger(__name__)
 
 # Configurações globais
 BASE_URL = os.getenv("BASE_URL", "http://localhost:8000")
-HEADLESS = os.getenv("HEADLESS", "false").lower() == "true"
+HEADLESS = os.getenv("HEADLESS", "true").lower() == "true"
 SLOW_MO = int(os.getenv("SLOW_MO", "0"))
 TIMEOUT = int(os.getenv("TIMEOUT", "30000"))
 
@@ -32,24 +31,14 @@ TEST_FILES_DIR = Path(__file__).parent.parent.parent  # Diretório raiz do proje
 
 
 @pytest.fixture(scope="session")
-def browser_config() -> Dict[str, Any]:
-    """Configuração do browser para os testes"""
-    return {
-        "headless": HEADLESS,
-        "slow_mo": SLOW_MO,
-        "args": [
-            "--disable-blink-features=AutomationControlled",
-            "--disable-extensions",
-            "--disable-plugins",
-            "--disable-dev-shm-usage",
-            "--no-sandbox",
-            "--disable-setuid-sandbox",
-            "--disable-gpu",
-        ]
-    }
+def browser_type_launch_args(browser_type_launch_args, browser_name):
+    options = {"headless": HEADLESS, "slow_mo": SLOW_MO, **browser_type_launch_args}
+    if browser_name == "chromium":
+        options["args"] = ["--disable-dev-shm-usage", "--disable-gpu"]
+    return options
 
 
-@pytest.fixture(scope="session")
+@pytest.fixture(scope="session", autouse=True)
 def server_process():
     """Inicia o servidor da aplicação para os testes"""
     logger.info("🚀 Iniciando servidor da aplicação...")
@@ -102,27 +91,11 @@ def server_process():
         pytest.skip(f"Erro no servidor: {e}")
 
 
-@pytest.fixture(scope="session")
-def playwright() -> Generator[Playwright, None, None]:
-    """Fixture do Playwright"""
-    with sync_playwright() as p:
-        yield p
-
-
-@pytest.fixture(scope="session")
-def browser(playwright: Playwright, browser_config: Dict[str, Any]) -> Generator[Browser, None, None]:
-    """Fixture do browser"""
-    browser = playwright.chromium.launch(**browser_config)
-    yield browser
-    browser.close()
-
-
 @pytest.fixture
 def context(browser: Browser) -> Generator[BrowserContext, None, None]:
     """Fixture do contexto do browser"""
     context = browser.new_context(
         viewport={"width": 1920, "height": 1080},
-        user_agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
         extra_http_headers={
             "Accept-Language": "pt-BR,pt;q=0.9,en;q=0.8"
         }
@@ -152,7 +125,7 @@ def page(context: BrowserContext) -> Generator[Page, None, None]:
 
 
 @pytest.fixture
-def etl_page(page: Page, server_process) -> ETLPage:
+def etl_page(page: Page) -> ETLPage:
     """Fixture da página ETL"""
     return ETLPage(page, BASE_URL)
 
@@ -228,7 +201,7 @@ def setup_test_environment(request):
 
 
 @pytest.fixture
-def mobile_context(browser: Browser) -> Generator[BrowserContext, None, None]:
+def mobile_context(browser: Browser, playwright: Playwright) -> Generator[BrowserContext, None, None]:
     """Contexto mobile para testes responsivos"""
     device = playwright.devices["iPhone 13"]
     context = browser.new_context(**device)
@@ -237,9 +210,9 @@ def mobile_context(browser: Browser) -> Generator[BrowserContext, None, None]:
 
 
 @pytest.fixture
-def tablet_context(browser: Browser) -> Generator[BrowserContext, None, None]:
+def tablet_context(browser: Browser, playwright: Playwright) -> Generator[BrowserContext, None, None]:
     """Contexto tablet para testes responsivos"""
-    device = playwright.devices["iPad"]
+    device = playwright.devices["iPad (gen 7)"]
     context = browser.new_context(**device)
     yield context
     context.close()

@@ -27,32 +27,14 @@ O Sistema CRM Unificado é uma solução completa que integra ETL (Extract, Tran
 ## 📋 Requisitos do Sistema
 
 ### Requisitos Básicos
-- **Python**: 3.8 ou superior
+- **Python**: 3.10 ou superior
 - **Memória RAM**: Mínimo 4GB (recomendado 8GB)
 - **Espaço em Disco**: 500MB livres
 - **Sistema Operacional**: Windows 10+, Linux (Ubuntu 18.04+), macOS 10.14+
 
 ### Dependências Python
-```bash
-# Core Dependencies
-pandas>=2.1.0
-numpy>=1.24.0
-scikit-learn>=1.3.0
 
-# API Server
-fastapi>=0.104.0
-uvicorn[standard]>=0.24.0
-python-multipart>=0.0.6
-
-# Data Processing
-openpyxl>=3.1.0
-requests>=2.31.0
-joblib>=1.3.0
-
-# Testing (opcional)
-pytest>=7.0.0
-pytest-asyncio>=0.21.0
-```
+Na pasta `crm-etl/www`, instale as dependências com `python -m pip install -r requirements.txt`. Para os testes de navegador, use também `python -m pip install -r tests/e2e/requirements.txt`.
 
 ## 🛠 Instruções de Setup Completo
 

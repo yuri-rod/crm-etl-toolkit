@@ -858,7 +858,7 @@ class DashboardCRM:
         print(f"\n📱 Interface otimizada para decisores não técnicos")
         print(f"🇧🇷 Todos os tooltips e textos em português")
         
-        self.app.run_server(debug=debug, port=port, host=host)
+        self.app.run(debug=debug, port=port, host=host)
 
 # CSS personalizado
 app_css = """

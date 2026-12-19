@@ -25,6 +25,23 @@ def api(monkeypatch, tmp_path):
     return TestClient(api_server.app)
 
 
+def test_rule_generator_lifetime(monkeypatch):
+    generator = object()
+    monkeypatch.setattr(api_server, "AIRuleGenerator", lambda: generator)
+    monkeypatch.setitem(api_server.app_state, "rule_generator", None)
+    with TestClient(api_server.app):
+        assert api_server.app_state["rule_generator"] is generator
+    assert api_server.app_state["rule_generator"] is None
+
+
+def test_api_starts_without_optional_rule_generator(monkeypatch):
+    monkeypatch.setattr(api_server, "AIRuleGenerator", Mock(side_effect=RuntimeError("offline")))
+    monkeypatch.setitem(api_server.app_state, "rule_generator", object())
+    with TestClient(api_server.app) as client:
+        assert api_server.app_state["rule_generator"] is None
+        assert client.get("/openapi.json").status_code == 200
+
+
 def test_uploads_in_same_second_keep_separate_files(api, monkeypatch, tmp_path):
     class FixedTime(datetime):
         @classmethod

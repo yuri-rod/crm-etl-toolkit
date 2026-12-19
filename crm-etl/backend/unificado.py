@@ -119,7 +119,7 @@ class UnifiedCRMPipeline:
 
         if dedup_column:
             # Garante que a coluna de deduplicação não tenha valores nulos
-            df.dropna(subset=[dedup_column], inplace=True)
+            df = df.dropna(subset=[dedup_column])
             
             # Ordena por data, se disponível, para manter o registro mais recente
             if date_column and not pd.api.types.is_numeric_dtype(df[date_column]):
@@ -129,7 +129,7 @@ class UnifiedCRMPipeline:
                 )
             
             records_before = len(df)
-            df.drop_duplicates(subset=[dedup_column], keep='first', inplace=True)
+            df = df.drop_duplicates(subset=[dedup_column], keep='first')
             records_after = len(df)
             logger.info(f"{records_before - records_after} registros duplicados removidos com base na coluna '{dedup_column}'.")
         else:
@@ -143,7 +143,7 @@ class UnifiedCRMPipeline:
         df = df.copy()
 
         # Preenchimento de valores nulos em colunas de texto
-        for col in df.select_dtypes(include=['object']).columns:
+        for col in df.select_dtypes(include=['object', 'string']).columns:
             df[col] = df[col].fillna('').astype(str)
 
         for col in ('nome', 'empresa_cargo', 'linkedin', 'email', 'whatsapp'):
@@ -232,7 +232,7 @@ class UnifiedCRMPipeline:
 
         # Identifica tipos de features para o pré-processador
         self.numeric_features = X.select_dtypes(include=np.number).columns.tolist()
-        self.categorical_features = X.select_dtypes(include=['object', 'category']).columns.tolist()
+        self.categorical_features = X.select_dtypes(include=['object', 'string', 'category']).columns.tolist()
 
         # Cria a pipeline de pré-processamento
         numeric_transformer = StandardScaler()

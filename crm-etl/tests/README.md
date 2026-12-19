@@ -5,7 +5,7 @@ The local suites exercise the maintained `crm-etl/backend/` pipeline and API wit
 From the repository root:
 
 ```bash
-python -m pip install -r crm-etl/requirements-prod.txt pytest httpx
+python -m pip install -r crm-etl/requirements-prod.txt pytest httpx2
 python -m pytest crm-etl/tests/test_etl_pipeline.py crm-etl/tests/test_local_workflow.py crm-etl/www/tests/test_unified_crm_pipeline_load_data.py crm-etl/www/tests/test_cleaning_transformation_scoring.py crm-etl/www/tests/test_export_import_roundtrip.py -q
 ```
 

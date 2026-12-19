@@ -5,7 +5,7 @@ Sistema ETL Inteligente - CRM Tools
 
 import pytest
 from playwright.sync_api import BrowserContext, Page
-from pages import ETLPage
+from .pages import ETLPage
 
 
 @pytest.mark.mobile
@@ -203,9 +203,7 @@ class TestTabletResponsive:
 class TestCrossDevice:
     """Testes cross-device - Comparação entre dispositivos"""
     
-    def test_consistent_functionality_across_devices(self, 
-                                                   browser, 
-                                                   sample_csv_file: str):
+    def test_consistent_functionality_across_devices(self, browser, playwright, sample_csv_file: str):
         """
         Teste: Funcionalidade consistente entre dispositivos
         
@@ -214,7 +212,7 @@ class TestCrossDevice:
         """
         devices = [
             {"name": "Desktop", "viewport": {"width": 1920, "height": 1080}},
-            {"name": "Tablet", "device": "iPad"},
+            {"name": "Tablet", "device": "iPad (gen 7)"},
             {"name": "Mobile", "device": "iPhone 13"}
         ]
         
@@ -225,10 +223,8 @@ class TestCrossDevice:
             try:
                 # Configurar contexto do dispositivo
                 if "device" in device_config:
-                    from playwright.sync_api import sync_playwright
-                    with sync_playwright() as p:
-                        device = p.devices[device_config["device"]]
-                        context = browser.new_context(**device)
+                    device = playwright.devices[device_config["device"]]
+                    context = browser.new_context(**device)
                 else:
                     context = browser.new_context(viewport=device_config["viewport"])
                 

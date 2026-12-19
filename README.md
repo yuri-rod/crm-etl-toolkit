@@ -61,15 +61,19 @@ Training requires a `qualidade_lead` target column, or `--target` to choose anot
 
 The implementation is in [`crm-etl/backend/unificado.py`](crm-etl/backend/unificado.py). [`api_server.py`](crm-etl/backend/api_server.py) provides upload, job status, download, and cleanup endpoints. The [offline example](crm-etl/examples/offline_demo.py) shows the ETL path without model training or external enrichment.
 
+The optional ML packages in [requirements-optional.txt](crm-etl/requirements-optional.txt) and the separate [dashboard](bkp-pipeline/requirements.txt) need Python 3.11 or newer for current file locking and DNS packages. Use separate virtual environments for the dashboard and the main application. Ray has no Python 3.15 wheel and is skipped there.
+
 ## Tests and development
 
 ```bash
-python -m pip install pytest httpx
+python -m pip install pytest httpx2
 python -m pytest crm-etl/tests/test_etl_pipeline.py crm-etl/tests/test_local_workflow.py crm-etl/www/tests/test_unified_crm_pipeline_load_data.py crm-etl/www/tests/test_cleaning_transformation_scoring.py crm-etl/www/tests/test_export_import_roundtrip.py -q
 python -m compileall -q crm-etl bkp-pipeline crm-pipelines
 ```
 
-[Local workflow tests](crm-etl/tests/test_local_workflow.py) cover isolated uploads, bounded cleanup, invalid input, launcher paths, CLI failures, identifier preservation, training, and HTTP result download. The existing backend suites cover CSV/Excel loading, transformations, model persistence, and export round trips. Tests use temporary files, synthetic data, and mocked enrichment. CI runs these suites on Python 3.10 and 3.12 with read-only repository permissions.
+[Local workflow tests](crm-etl/tests/test_local_workflow.py) cover isolated uploads, bounded cleanup, invalid input, launcher paths, CLI failures, identifier preservation, training, and HTTP result download. The existing backend suites cover CSV/Excel loading, transformations, model persistence, and export round trips. Tests use temporary files, synthetic data, and mocked enrichment. CI runs these suites on Python 3.10, 3.12 and 3.15 with read-only repository permissions.
+
+For the separate web application, follow the [Playwright instructions](crm-etl/www/tests/e2e/README.md). The tests exercise upload, processing, download and responsive views with synthetic data.
 
 See [test scope and commands](crm-etl/tests/README.md) for the distinction between application tests and older live-server, browser, and extractor experiments. To contribute, reproduce the issue with a failing test against the application, apply the smallest fix, and run the relevant suite. Do not commit CRM exports, credentials, or generated models.
 

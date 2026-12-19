@@ -15,9 +15,11 @@ Os testes E2E verificam o funcionamento completo da aplicação, simulando inter
 
 ## 🚀 Execução Rápida
 
+Use Python 3.12 em um ambiente virtual. Rode os comandos a seguir na pasta `crm-etl/www/tests/e2e`.
+
 ```bash
 # Instalar dependências
-pip install -r requirements.txt
+python -m pip install -r ../../requirements.txt -r requirements.txt
 
 # Instalar browsers
 python run_tests.py --install-browsers
@@ -115,7 +117,7 @@ python run_tests.py --suite smoke --open-reports
 cd tests/e2e
 
 # Executar testes específicos
-pytest test_smoke.py --browser=chromium --headed=false -v
+pytest test_smoke.py --browser=chromium -v
 
 # Com relatórios HTML
 pytest test_smoke.py --browser=chromium --html=../../reports/smoke-report.html --self-contained-html
@@ -219,11 +221,7 @@ def custom_context(browser):
 
 ### GitHub Actions
 
-O arquivo `.github/workflows/e2e-tests.yml` configura execução automática:
-
-- **Push/PR:** Testes smoke em múltiplos browsers
-- **Diário:** Suite completa de testes
-- **Manual:** Execução sob demanda
+O workflow em `crm-etl/www/.github/workflows/e2e-tests.yml` serve como referência para uma cópia independente do site. Neste repositório, o GitHub executa os workflows da pasta `.github/workflows` na raiz. Rode os testes de navegador localmente com o Playwright.
 
 ### Comandos CI
 
@@ -244,10 +242,10 @@ python run_tests.py --suite all --browser chromium --open-reports
 python run_tests.py --suite smoke --headed
 
 # Executar teste específico com debug
-pytest test_smoke.py::TestSmokeSuite::test_homepage_loads --browser=chromium --headed=true -v -s
+pytest test_smoke.py::TestSmokeSuite::test_homepage_loads --browser=chromium --headed -v -s
 
 # Usar breakpoints
-pytest test_smoke.py --browser=chromium --headed=true --pdb
+pytest test_smoke.py --browser=chromium --headed --pdb
 ```
 
 ### Problemas Comuns
@@ -288,7 +286,7 @@ etl_page.wait_for_pipeline_completion(timeout=180000)
 pytest test_responsive.py -m mobile --browser=chromium -v
 
 # Debug com screenshot
-pytest test_responsive.py::TestMobileResponsive::test_mobile_layout_loads --browser=chromium --headed=true
+pytest test_responsive.py::TestMobileResponsive::test_mobile_layout_loads --browser=chromium --headed
 ```
 
 ## 📈 Métricas e KPIs

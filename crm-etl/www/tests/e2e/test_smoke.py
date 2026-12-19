@@ -4,7 +4,7 @@ Sistema ETL Inteligente - CRM Tools
 """
 
 import pytest
-from pages import ETLPage
+from .pages import ETLPage
 
 
 @pytest.mark.smoke

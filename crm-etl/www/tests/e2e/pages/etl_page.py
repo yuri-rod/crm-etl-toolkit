@@ -3,6 +3,7 @@ Page Object para a página principal do Sistema ETL Inteligente
 CRM Tools - CRM ETL
 """
 
+import os
 from typing import Optional, Dict, Any
 from playwright.sync_api import Page, expect
 from .base_page import BasePage
@@ -15,7 +16,7 @@ class ETLPage(BasePage):
     # Seletores da página
     SELECTORS = {
         # Cabeçalho
-        'logo': '.logo img',
+        'logo': '.logo-text',
         'nav_docs': 'a[href="#"]:has-text("Documentação")',
         'nav_about': 'a[href="#"]:has-text("Sobre")',
         
@@ -77,10 +78,9 @@ class ETLPage(BasePage):
         
         # Footer
         'footer': '.brand-footer',
-        'footer_logo': '.brand-footer img',
     }
     
-    def __init__(self, page: Page, base_url: str = "http://localhost:8000"):
+    def __init__(self, page: Page, base_url: str = os.getenv("BASE_URL", "http://localhost:8000")):
         super().__init__(page, base_url)
         
     def load_page(self) -> None:
@@ -284,7 +284,7 @@ class ETLPage(BasePage):
         
         # Verifica se há pelo menos uma atividade
         activities = self.page.locator(f"{self.SELECTORS['activity_log']} .activity-item")
-        expect(activities).to_have_count_greater_than(0)
+        expect(activities.first).to_be_visible()
         
     def scroll_to_results(self) -> None:
         """Rola a página até a seção de resultados"""

@@ -227,15 +227,6 @@ class TestETLPipeline:
         output_count = loaded_json['metadata']['total_records']
         assert input_count == output_count, f"Record count mismatch: {input_count} vs {output_count}"
         
-        print("✅ Complete ETL pipeline test passed!")
-        
-        # Return pipeline results for further testing
-        return {
-            'source_records': len(source_df),
-            'transformed_records': len(transformed_df),
-            'output_file': json_file,
-            'pipeline_success': True
-        }
 
     def test_error_handling(self, temp_directory):
         """Test ETL pipeline error handling"""

@@ -36,7 +36,9 @@ class BasePage(ABC):
     def wait_for_selector(self, selector: str, timeout: int = None) -> Locator:
         """Aguarda um seletor aparecer na página"""
         timeout = timeout or self.timeout
-        return self.page.wait_for_selector(selector, timeout=timeout)
+        locator = self.page.locator(selector)
+        locator.wait_for(timeout=timeout)
+        return locator
         
     def click_element(self, selector: str, timeout: int = None) -> None:
         """Clica em um elemento"""
@@ -48,7 +50,6 @@ class BasePage(ABC):
         """Preenche um campo de entrada"""
         timeout = timeout or self.timeout
         element = self.wait_for_selector(selector, timeout)
-        element.clear()
         element.fill(value)
         
     def get_text(self, selector: str, timeout: int = None) -> str:

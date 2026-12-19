@@ -7,7 +7,7 @@ Use como referência para criar novos testes.
 """
 
 import pytest
-from pages import ETLPage
+from .pages import ETLPage
 
 
 class TestExample:

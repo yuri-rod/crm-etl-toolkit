@@ -18,6 +18,7 @@ import asyncio
 import logging
 import tempfile
 import traceback
+from contextlib import asynccontextmanager
 from datetime import datetime
 from pathlib import Path
 from uuid import uuid4
@@ -80,13 +81,28 @@ app_state = {
     }
 }
 
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    try:
+        app_state['rule_generator'] = AIRuleGenerator()
+    except Exception as exc:
+        app_state['rule_generator'] = None
+        logger.warning("Gerador IA não disponível: %s", exc)
+
+    try:
+        yield
+    finally:
+        app_state['rule_generator'] = None
+
+
 # Criar aplicação FastAPI
 app = FastAPI(
     title="CRM ETL API | CRM ETL",
     description="API para Sistema ETL Inteligente com IA Generativa",
     version="1.0.2",
     docs_url="/docs",
-    redoc_url="/redoc"
+    redoc_url="/redoc",
+    lifespan=lifespan,
 )
 
 # Configurar CORS
@@ -102,21 +118,6 @@ app.add_middleware(
 static_path = Path(__file__).parent / "static"
 if static_path.exists():
     app.mount("/static", StaticFiles(directory=str(static_path)), name="static")
-
-# Inicialização da aplicação
-@app.on_event("startup")
-async def startup_event():
-    """Inicialização dos componentes"""
-    logger.info("🚀 CRM - Inicializando API ETL Inteligente...")
-    
-    # Inicializar gerador de regras IA
-    try:
-        app_state['rule_generator'] = AIRuleGenerator()
-        logger.info("✅ Gerador de regras IA inicializado")
-    except Exception as e:
-        logger.warning(f"⚠️ Gerador IA não disponível: {e}")
-    
-    logger.info("✅ CRM ETL API pronto para uso!")
 
 # Endpoint raiz - serve a interface web
 @app.get("/")

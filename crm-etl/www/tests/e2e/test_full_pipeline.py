@@ -12,7 +12,7 @@ Testes que executam o fluxo completo:
 
 import pytest
 import os
-from pages import ETLPage
+from .pages import ETLPage
 
 
 @pytest.mark.regression

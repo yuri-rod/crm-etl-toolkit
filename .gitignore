@@ -25,3 +25,8 @@ __pycache__/
 .DS_Store
 .vscode/
 .idea/
+
+crm-etl/www/reports/
+crm-etl/www/tests/e2e/reports/
+crm-etl/www/screenshots/
+crm-etl/www/tests/e2e/screenshots/

@@ -19,6 +19,7 @@ import logging
 import tempfile
 import traceback
 import uuid
+from contextlib import asynccontextmanager
 from datetime import datetime
 from pathlib import Path
 from typing import Dict, List, Any, Optional, Union
@@ -77,8 +78,30 @@ app_state = {
     }
 }
 
+# Criar diretórios necessários
+def setup_directories():
+    """Configura diretórios necessários para o sistema"""
+    directories = [
+        "production_models",
+        "logs",
+        "data/input",
+        "data/output",
+        "temp"
+    ]
+
+    for directory in directories:
+        Path(directory).mkdir(parents=True, exist_ok=True)
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    setup_directories()
+    yield
+
+
 # Criar aplicação FastAPI
 app = FastAPI(
+    lifespan=lifespan,
     title="CRM ETL API | CRM ETL",
     description="API para Sistema ETL Inteligente com processamento de dados",
     version="1.0.0",
@@ -100,28 +123,6 @@ app.add_middleware(
 static_path = Path(__file__).parent.parent / "static"
 if static_path.exists():
     app.mount("/static", StaticFiles(directory=str(static_path)), name="static")
-
-# Criar diretórios necessários
-def setup_directories():
-    """Configura diretórios necessários para o sistema"""
-    directories = [
-        "production_models",
-        "logs",
-        "data/input",
-        "data/output",
-        "temp"
-    ]
-    
-    for directory in directories:
-        Path(directory).mkdir(parents=True, exist_ok=True)
-
-# Inicialização da aplicação
-@app.on_event("startup")
-async def startup_event():
-    """Inicialização dos componentes"""
-    logger.info("🚀 CRM - Inicializando API ETL Inteligente...")
-    setup_directories()
-    logger.info("✅ CRM ETL API pronto para uso!")
 
 # Endpoint raiz - serve a interface web
 @app.get("/")
